@@ -15,6 +15,8 @@ import {
 } from '../hooks/useTratamientos';
 import { textoVigencia } from '../adapters/tratamiento.adapter';
 import type { Tratamiento } from '../interfaces/tratamiento.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
+import { BotonExportar } from '@/shared/components/BotonExportar';
 
 type FiltroEstado = 'todos' | 'activos' | 'finalizados';
 
@@ -210,10 +212,12 @@ export default function TratamientosPage() {
   const [aEliminar, setAEliminar] = useState<Tratamiento | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
+  const busquedaDiferida = useDebounce(busqueda, 300);
+
   const filtros = {
     page: pagina,
     limit: LIMITE_POR_PAGINA,
-    search: busqueda.trim() || undefined,
+    search: busquedaDiferida.trim() || undefined,
     activa: estado === 'todos' ? undefined : estado === 'activos',
     sortBy: 'id',
     order: 'ASC' as const,
@@ -318,6 +322,8 @@ export default function TratamientosPage() {
           >
             Imprimir / guardar PDF
           </Button>
+
+          <BotonExportar ruta="tratamientos" filtros={filtros} deshabilitado={isLoading} />
 
         </div>
 

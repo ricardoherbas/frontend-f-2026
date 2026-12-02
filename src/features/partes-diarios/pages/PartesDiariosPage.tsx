@@ -15,6 +15,8 @@ import {
   usePartesDiariosPaginado,
 } from '../hooks/usePartesDiarios';
 import type { ParteDiario } from '../interfaces/parteDiario.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
+import { BotonExportar } from '@/shared/components/BotonExportar';
 
 const LIMITE_POR_PAGINA = 10;
 
@@ -55,11 +57,14 @@ export default function PartesDiariosPage() {
   const [aEliminar, setAEliminar] = useState<ParteDiario | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
+  const busquedaDiferida = useDebounce(busqueda, 300);
+  const animoDiferida = useDebounce(animo, 300);
+
   const filtros = {
     page: pagina,
     limit: LIMITE_POR_PAGINA,
-    search: busqueda.trim() || undefined,
-    animo: animo.trim() || undefined,
+    search: busquedaDiferida.trim() || undefined,
+    animo: animoDiferida.trim() || undefined,
     fechaDesde: fechaDesde || undefined,
     fechaHasta: fechaHasta || undefined,
     sortBy: 'fecha',
@@ -365,6 +370,8 @@ export default function PartesDiariosPage() {
           >
             Imprimir / guardar PDF
           </Button>
+
+          <BotonExportar ruta="partesDiarios" filtros={filtros} deshabilitado={isLoading} />
 
         </div>
 

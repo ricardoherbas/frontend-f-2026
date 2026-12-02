@@ -16,6 +16,8 @@ import {
 } from '../hooks/usePacientes';
 import { nombreCompleto } from '../adapters/paciente.adapter';
 import type { Paciente } from '../interfaces/paciente.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
+import { BotonExportar } from '@/shared/components/BotonExportar';
 
 const LIMITE_POR_PAGINA = 10;
 
@@ -38,11 +40,14 @@ export default function PacientesPage() {
   const [obraSocial, setObraSocial] = useState('');
   const [activo, setActivo] = useState('');
 
+  const busquedaDiferida = useDebounce(busqueda, 300);
+  const obraSocialDiferida = useDebounce(obraSocial, 300);
+
   const filtros = {
     page: pagina,
     limit: LIMITE_POR_PAGINA,
-    search: busqueda.trim() || undefined,
-    obra_social: obraSocial.trim() || undefined,
+    search: busquedaDiferida.trim() || undefined,
+    obra_social: obraSocialDiferida.trim() || undefined,
     activo: activo === '' ? undefined : activo === 'true',
     sortBy: 'creado_en',
     order: 'DESC' as const,
@@ -262,6 +267,8 @@ export default function PacientesPage() {
           >
             Imprimir / guardar PDF
           </Button>
+
+          <BotonExportar ruta="pacientes" filtros={filtros} deshabilitado={isLoading} />
 
         </div>
 

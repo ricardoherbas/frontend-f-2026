@@ -18,6 +18,7 @@ import {
 import { etiquetaTurno, hhmm } from '../adapters/turno.adapter';
 import { TurnoFormModal } from '../components/TurnoFormModal';
 import type { Turno } from '../interfaces/turno.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const LIMITE_POR_PAGINA = 10;
 
@@ -43,7 +44,6 @@ export default function TurnosPage() {
   const eliminar = useEliminarTurno();
 
   const [busqueda, setBusqueda] = useState('');
-  const [busquedaAplicada, setBusquedaAplicada] = useState('');
   const [diaFiltro, setDiaFiltro] = useState('');
   const [estadoFiltro, setEstadoFiltro] = useState<EstadoFiltro>('todos');
   const [pagina, setPagina] = useState(1);
@@ -52,6 +52,8 @@ export default function TurnosPage() {
   const [formulario, setFormulario] = useState<{ turno: Turno | null } | null>(null);
   const [aEliminar, setAEliminar] = useState<Turno | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
+
+  const busquedaAplicada = useDebounce(busqueda.trim(), 300);
 
   const filtros = {
     page: pagina,
@@ -68,11 +70,6 @@ export default function TurnosPage() {
   const turnos = data?.datos ?? [];
   const total = data?.paginacion.total ?? 0;
   const totalPaginas = data?.paginacion.totalPaginas ?? 0;
-
-  const buscar = () => {
-    setPagina(1);
-    setBusquedaAplicada(busqueda.trim());
-  };
 
   const confirmarEliminar = () => {
     if (!aEliminar) return;
@@ -199,9 +196,9 @@ export default function TurnosPage() {
               id="buscar-turno"
               value={busqueda}
               placeholder="Ej.: lunes o 08:00"
-              onChange={(e) => setBusqueda(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') buscar();
+              onChange={(e) => {
+                setBusqueda(e.target.value);
+                setPagina(1);
               }}
             />
           </div>
@@ -238,10 +235,6 @@ export default function TurnosPage() {
               <option value="false">Inactivos</option>
             </select>
           </div>
-
-          <Button variante="secundario" onClick={buscar}>
-            Buscar
-          </Button>
         </div>
 
         <div className="acciones-listado">

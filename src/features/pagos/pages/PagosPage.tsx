@@ -30,6 +30,7 @@ import {
 } from '../adapters/pago.adapter';
 import { ESTADOS_PAGO, MEDIOS_PAGO } from '../validators/pago.validator';
 import type { Pago } from '../interfaces/pago.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const LIMITE_POR_PAGINA = 10;
 const PAGOS_VACIOS: Pago[] = [];
@@ -57,7 +58,6 @@ export default function PagosPage() {
   const eliminar = useEliminarPago();
 
   const [busqueda, setBusqueda] = useState('');
-  const [busquedaAplicada, setBusquedaAplicada] = useState('');
   const [estado, setEstado] = useState<FiltroEstado>('');
   const [medioPago, setMedioPago] = useState<FiltroMedio>('');
   const [periodoDesde, setPeriodoDesde] = useState('');
@@ -68,6 +68,8 @@ export default function PagosPage() {
   const [errorCobro, setErrorCobro] = useState<string | null>(null);
   const [aEliminar, setAEliminar] = useState<Pago | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
+
+  const busquedaAplicada = useDebounce(busqueda.trim(), 300);
 
   const filtros = {
     page: pagina,
@@ -99,11 +101,6 @@ export default function PagosPage() {
       pagado: suma('pagado'),
     };
   }, [pagos]);
-
-  const buscar = () => {
-    setPagina(1);
-    setBusquedaAplicada(busqueda.trim());
-  };
 
   const nombrePaciente = (pago: Pago): string => {
     const persona = pago.paciente?.persona;
@@ -257,9 +254,9 @@ export default function PagosPage() {
               id="buscar-pago"
               value={busqueda}
               placeholder="Nombre, apellido, DNI..."
-              onChange={(e) => setBusqueda(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') buscar();
+              onChange={(e) => {
+                setBusqueda(e.target.value);
+                setPagina(1);
               }}
             />
           </div>
@@ -326,11 +323,6 @@ export default function PagosPage() {
                 setPagina(1);
               }}
             />
-          </div>
-
-          <div className="campo">
-            <label aria-hidden="true">&nbsp;</label>
-            <Button onClick={buscar}>Buscar</Button>
           </div>
         </div>
 

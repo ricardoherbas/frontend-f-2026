@@ -14,6 +14,8 @@ import {
 } from '../hooks/useMedicamentos';
 import { MedicamentoFormModal } from '../components/MedicamentoFormModal';
 import type { Medicamento } from '../interfaces/medicamento.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
+import { BotonExportar } from '@/shared/components/BotonExportar';
 
 const LIMITE_POR_PAGINA = 10;
 
@@ -149,7 +151,6 @@ export default function MedicamentosPage() {
   const eliminar = useEliminarMedicamento();
 
   const [busqueda, setBusqueda] = useState('');
-  const [busquedaAplicada, setBusquedaAplicada] = useState('');
   const [pagina, setPagina] = useState(1);
 
   const [formAbierto, setFormAbierto] = useState(false);
@@ -157,6 +158,8 @@ export default function MedicamentosPage() {
   const [errorForm, setErrorForm] = useState<string | null>(null);
   const [aEliminar, setAEliminar] = useState<Medicamento | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
+
+  const busquedaAplicada = useDebounce(busqueda.trim(), 300);
 
   const filtros = {
     page: pagina,
@@ -171,11 +174,6 @@ export default function MedicamentosPage() {
   const medicamentos = data?.datos ?? [];
   const total = data?.paginacion.total ?? 0;
   const totalPaginas = data?.paginacion.totalPaginas ?? 0;
-
-  const buscar = () => {
-    setPagina(1);
-    setBusquedaAplicada(busqueda.trim());
-  };
 
   const abrirAlta = () => {
     setEditando(null);
@@ -229,16 +227,12 @@ export default function MedicamentosPage() {
             <input
               id="buscar-med"
               value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') buscar();
+              onChange={(e) => {
+                setBusqueda(e.target.value);
+                setPagina(1);
               }}
             />
           </div>
-
-          <Button variante="secundario" onClick={buscar}>
-            Buscar
-          </Button>
 
           <Button
             variante="secundario"
@@ -249,6 +243,8 @@ export default function MedicamentosPage() {
           >
             Imprimir / guardar PDF
           </Button>
+
+          <BotonExportar ruta="medicamentos" filtros={filtros} deshabilitado={isLoading} />
 
         </div>
 

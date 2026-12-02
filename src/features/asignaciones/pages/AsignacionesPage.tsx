@@ -19,6 +19,7 @@ import { useNombres } from '../hooks/useNombres';
 import { etiquetaAsignacion } from '../adapters/asignacion.adapter';
 import { AsignacionFormModal } from '../components/AsignacionFormModal';
 import type { Asignacion } from '../interfaces/asignacion.interface';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const LIMITE = 10;
 
@@ -39,10 +40,12 @@ export default function AsignacionesPage() {
   const [busqueda, setBusqueda] = useState('');
   const [filtroActivo, setFiltroActivo] = useState('todos');
 
+  const busquedaDiferida = useDebounce(busqueda, 300);
+
   const filtros = {
     page: pagina,
     limit: LIMITE,
-    search: busqueda.trim() || undefined,
+    search: busquedaDiferida.trim() || undefined,
     activo: filtroActivo === 'todos' ? undefined : filtroActivo === 'true',
   };
 

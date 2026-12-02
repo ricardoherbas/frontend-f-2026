@@ -10,6 +10,8 @@ import { AltaPersonaModal } from '@/features/personas/components/AltaPersonaModa
 import { formatFecha } from '@/shared/utils/formatFecha';
 import { familiarService } from '../services/familiar.service';
 import { useFamiliaresPaginado } from '../hooks/useFamiliares';
+import { useDebounce } from '@/shared/hooks/useDebounce';
+import { BotonExportar } from '@/shared/components/BotonExportar';
 
 const LIMITE_POR_PAGINA = 10;
 
@@ -29,10 +31,12 @@ export default function FamiliaresPage() {
   const [busqueda, setBusqueda] = useState('');
   const [abierto, setAbierto] = useState(false);
 
+  const busquedaDiferida = useDebounce(busqueda, 300);
+
   const filtros = {
     page: pagina,
     limit: LIMITE_POR_PAGINA,
-    search: busqueda.trim() || undefined,
+    search: busquedaDiferida.trim() || undefined,
     sortBy: 'id',
     order: 'ASC' as const,
   };
@@ -231,6 +235,8 @@ export default function FamiliaresPage() {
           >
             Imprimir / guardar PDF
           </Button>
+
+          <BotonExportar ruta="familiares" filtros={filtros} deshabilitado={isLoading} />
 
         </div>
 
