@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/core/auth/useAuth';
 import { ETIQUETA_ROL, tieneRol } from '@/core/permissions/roles';
@@ -7,6 +8,9 @@ import { ACCIONES_RAPIDAS, DESCRIPCION_ACCESO, ESTADISTICAS } from '../estadisti
 import { TarjetaEstadistica } from '../components/TarjetaEstadistica';
 import { PanelPartesRecientes } from '../components/PanelPartesRecientes';
 import { PanelPagosPorCobrar } from '../components/PanelPagosPorCobrar';
+
+// Recharts pesa bastante: se descarga recién cuando se abre el inicio.
+const GraficosInicio = lazy(() => import('../components/GraficosInicio'));
 
 export default function InicioPage() {
   const { usuario, rol } = useAuth();
@@ -45,6 +49,13 @@ export default function InicioPage() {
             <TarjetaEstadistica key={e.clave} estadistica={e} />
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="titulo-graficos" className="seccion-inicio">
+        <h2 id="titulo-graficos">Estadísticas</h2>
+        <Suspense fallback={<div className="estado-vista" role="status">Cargando gráficos…</div>}>
+          <GraficosInicio />
+        </Suspense>
       </section>
 
       {(veParteDiario || vePagos) && (

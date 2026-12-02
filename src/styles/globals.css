@@ -252,6 +252,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .dashboard { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
 @media (max-width: 480px) { .dashboard { grid-template-columns: 1fr; } }
+.graficos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+@media (max-width: 480px) { .graficos { grid-template-columns: 1fr; } }
+.grafico h3 { margin: 0 0 .75rem; font-size: 1rem; }
+.grafico-vacio { color: var(--tinta-suave); margin: 1rem 0; }
 .panel-encabezado { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .75rem; }
 
 .accesos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
