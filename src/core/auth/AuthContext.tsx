@@ -6,7 +6,7 @@ interface AuthContextValue {
   usuario: UsuarioSesion | null;
   rol: Rol | null;
   cargando: boolean;
-  iniciarSesion: (email: string, password: string) => Promise<UsuarioSesion>;
+  iniciarSesion: (email: string, password: string, captchaToken: string) => Promise<UsuarioSesion>;
   cerrarSesion: () => void;
 }
 

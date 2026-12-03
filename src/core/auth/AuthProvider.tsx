@@ -34,8 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setCargando(false));
   }, [cerrarSesion]);
 
-  const iniciarSesion = useCallback(async (email: string, password: string) => {
-    const { token, usuario: datos } = await authService.login({ email, password });
+  const iniciarSesion = useCallback(async (email: string, password: string, captchaToken: string) => {
+    const { token, usuario: datos } = await authService.login({ email, password, captcha_token: captchaToken });
     tokenStorage.guardar(token);
     setUsuario(datos);
     return datos;

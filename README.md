@@ -31,6 +31,7 @@ cd frontend-f-2026
 | Variable | Obligatoria | Descripción |
 |---|---|---|
 | `VITE_API_URL` | No (ver nota) | **URL donde está corriendo el backend**, sin `/api` al final. El frontend le agrega `/api` automáticamente. |
+| `VITE_RECAPTCHA_SITE_KEY` | Sí | Clave **pública** (site key) de Google reCAPTCHA v2 casilla. Sin ella, el login y el registro muestran un aviso y no se pueden enviar. La clave secreta va en el backend (`RECAPTCHA_SECRET_KEY`). |
 
 `VITE_API_URL` debe apuntar a la URL donde esté corriendo el backend. Esa URL se abre desde el navegador de quien usa la aplicación, así que tiene que ser accesible desde ese navegador.
 
@@ -80,10 +81,11 @@ npm install
 cp .env.example .env
 ```
 
-Editá `.env` y poné la URL de tu backend:
+Editá `.env` y poné la URL de tu backend y la clave pública de reCAPTCHA:
 
 ```env
 VITE_API_URL=http://localhost:3000
+VITE_RECAPTCHA_SITE_KEY=clave_publica_de_recaptcha
 ```
 
 **4.A.3. Iniciar el servidor de desarrollo**
@@ -101,7 +103,9 @@ El `Dockerfile` compila la aplicación (Node 22) y la sirve con Nginx en el puer
 **4.B.1. Construir la imagen**
 
 ```bash
-docker build -t frontend-f-2026 .
+docker build -t frontend-f-2026 \
+  --build-arg VITE_API_URL=http://localhost:3000 \
+  --build-arg VITE_RECAPTCHA_SITE_KEY=clave_publica_de_recaptcha .
 ```
 
 **4.B.2. Ejecutar el contenedor**
@@ -118,12 +122,11 @@ Para detenerlo y eliminarlo:
 docker stop frontend_f_app && docker rm frontend_f_app
 ```
 
-> **Limitación actual con Docker:** `VITE_API_URL` se incorpora a la aplicación en el momento de **compilar**, y el `Dockerfile` no recibe esa variable (además, `.dockerignore` excluye el `.env`). Por eso la imagen siempre apunta a `http://localhost:3000`.
-> Esto funciona si el backend corre en la misma máquina, en el puerto `3000`. Si el backend está en otra URL, usá la **Opción A** o ajustá el `Dockerfile` para aceptar `VITE_API_URL` como argumento de build.
+> Las variables `VITE_*` se incorporan a la aplicación en el momento de **compilar**, por eso se pasan con `--build-arg` al construir la imagen (el `.dockerignore` excluye el `.env`). Si no pasás `VITE_API_URL`, la imagen apunta a `http://localhost:3000`; sin `VITE_RECAPTCHA_SITE_KEY`, el reCAPTCHA no se muestra. Si cambiás alguna, volvé a construir la imagen.
 
 ### Despliegue en Vercel
 
-El repositorio incluye `vercel.json`, que redirige todas las rutas a `index.html` (necesario para una aplicación de una sola página). Al importar el proyecto en Vercel, definí `VITE_API_URL` en *Settings → Environment Variables* con la URL pública del backend y volvé a desplegar. En el backend, `FRONTEND_URL` tiene que ser la URL que te da Vercel.
+El repositorio incluye `vercel.json`, que redirige todas las rutas a `index.html` (necesario para una aplicación de una sola página). Al importar el proyecto en Vercel, definí `VITE_API_URL` (URL pública del backend) y `VITE_RECAPTCHA_SITE_KEY` en *Settings → Environment Variables* y volvé a desplegar. En el backend, `FRONTEND_URL` tiene que ser la URL que te da Vercel.
 
 ---
 
@@ -174,8 +177,9 @@ Rutas públicas (sin iniciar sesión):
 
 | Ruta | Para qué sirve |
 |---|---|
-| `/login` | Inicio de sesión. |
-| `/registro` | Registro de un familiar con su código de vinculación. |
+| `/login` | Inicio de sesión (con reCAPTCHA). |
+| `/registro` | Registro de un familiar con su código de vinculación (con reCAPTCHA). |
+| `/verificar-email?email=...` | Ingreso del código de 6 dígitos que llega por correo para activar la cuenta. |
 | `/recuperar-password` | Pide el correo de recuperación de contraseña. |
 | `/restablecer-password?token=...` | Pantalla a la que llega el enlace del correo. |
 
@@ -227,6 +231,8 @@ Tecnologías principales: React 19, TypeScript, Vite, React Router, TanStack Que
 | Al recargar una ruta aparece 404 | En Docker, `nginx.conf` ya redirige todo a `index.html`. En Vercel está en `vercel.json`. En otros hostings, configurá esa redirección. |
 | Me saca de la sesión sola | El token venció. Volvé a iniciar sesión. |
 | `port is already allocated` | Usá otro puerto en `-p <puerto>:80` y actualizá `FRONTEND_URL` en el backend. |
+| El login o el registro muestran «Falta configurar VITE_RECAPTCHA_SITE_KEY» | Definí `VITE_RECAPTCHA_SITE_KEY` en el `.env` (o con `--build-arg` en Docker) y reiniciá o reconstruí. |
+| `403 Tenés que verificar tu email` | La cuenta se registró pero no confirmó el código. La app te lleva sola a `/verificar-email`. |
 | `npm install` falla por dependencias | Usá Node 22 o superior. El `.npmrc` del repositorio ya activa `legacy-peer-deps`. |
 
 ## 9. Otros comandos
@@ -236,6 +242,8 @@ npm run build       # chequea tipos y genera la versión de producción en dist/
 npm run preview     # sirve dist/ localmente para probar la compilación
 npm run typecheck   # revisa los tipos con TypeScript
 npm run lint        # revisa el código con ESLint
+npm test            # corre los tests (Vitest + Testing Library)
+npm run test:watch  # tests en modo observación
 ```
 
 Al hacer un commit, Husky ejecuta `npm run lint` automáticamente; si hay errores de lint, el commit se frena.

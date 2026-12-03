@@ -10,3 +10,9 @@ export function obtenerMensajeError(error: unknown): string {
   if (error instanceof Error) return error.message;
   return 'Ocurrió un error inesperado';
 }
+
+/** Código de error de negocio que puede mandar el backend, por ejemplo EMAIL_NO_VERIFICADO. */
+export function obtenerCodigoError(error: unknown): string | null {
+  if (axios.isAxiosError<ErrorApi>(error)) return error.response?.data?.codigo ?? null;
+  return null;
+}

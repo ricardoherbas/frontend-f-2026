@@ -12,6 +12,8 @@ export interface UsuarioSesion {
 export interface DatosLogin {
   email: string;
   password: string;
+  /** Token de Google reCAPTCHA (lo valida el backend) */
+  captcha_token: string;
 }
 
 export interface RespuestaLogin {
@@ -39,4 +41,12 @@ export interface DatosRegistroFamiliar {
   telefono?: string | null;
   email: string;
   password: string;
+  /** Token de Google reCAPTCHA (lo valida el backend) */
+  captcha_token: string;
+}
+
+/** POST /auth/registro: la cuenta queda pendiente hasta verificar el email con el código que llega por correo. */
+export interface RespuestaRegistroFamiliar {
+  mensaje: string;
+  email: string;
 }

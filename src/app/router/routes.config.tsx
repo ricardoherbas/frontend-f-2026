@@ -24,6 +24,7 @@ const ADMIN_SEC_FAM: Rol[] = ['administrador', 'secretaria', 'familiar'];
 export const RUTAS_PUBLICAS = [
   { path: '/login', Componente: lazy(() => import('@/features/auth/pages/LoginPage')) },
   { path: '/registro', Componente: lazy(() => import('@/features/auth/pages/RegistroFamiliarPage')) },
+  { path: '/verificar-email', Componente: lazy(() => import('@/features/auth/pages/VerificarEmailPage')) },
   { path: '/recuperar-password', Componente: lazy(() => import('@/features/auth/pages/RecuperarPasswordPage')) },
   // El backend arma este link en el email de recuperación: /restablecer-password?token=...
   { path: '/restablecer-password', Componente: lazy(() => import('@/features/auth/pages/RestablecerPasswordPage')) },

@@ -41,3 +41,9 @@ export const registroFamiliarSchema = z
     message: 'Las contraseñas no coinciden',
   });
 export type RegistroFamiliarForm = z.infer<typeof registroFamiliarSchema>;
+
+export const verificarEmailSchema = z.object({
+  email: z.string().min(1, 'Ingresá tu email').email('El email no es válido'),
+  codigo: z.string().regex(/^\d{6}$/, 'El código tiene 6 dígitos'),
+});
+export type VerificarEmailForm = z.infer<typeof verificarEmailSchema>;
