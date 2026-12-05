@@ -10,10 +10,14 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src vite.config.ts",
     "prepare": "husky",
-    "test": "echo \"Tests pendientes de implementación\""
+    "test": "vitest run",
+    "test:unit": "vitest run src/test/unitarios",
+    "test:integration": "vitest run src/test/integracion",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
@@ -30,7 +34,8 @@
     "jsdom": "^26.1.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.5"
+    "vite": "^8.3.5",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.0",
