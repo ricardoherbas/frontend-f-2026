@@ -31,8 +31,6 @@
     "vite.config.ts"
   ],
   "exclude": [
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx",
-    "src/test"
+    "node_modules"
   ]
 }
